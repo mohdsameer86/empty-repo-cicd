@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CyberDev Portfolio</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0a0a0f;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        .gradient-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 50%, rgba(120, 0, 255, 0.3) 0%, transparent 50%),
+                        radial-gradient(circle at 80% 80%, rgba(180, 0, 255, 0.2) 0%, transparent 50%),
+                        radial-gradient(circle at 40% 20%, rgba(80, 0, 200, 0.2) 0%, transparent 50%);
+            z-index: -1;
+        }
+
+        .noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.03;
+            z-index: -1;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 400 400' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        nav {
+            position: fixed;
+            top: 0;
+            width: 100%;
+            padding: 20px 50px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 1000;
+            background: rgba(10, 10, 15, 0.7);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid rgba(120, 0, 255, 0.2);
+        }
+
+        .logo {
+            font-size: 24px;
+            font-weight: bold;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(168, 85, 247, 0.5);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            color: #a855f7;
+            text-decoration: none;
+            position: relative;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: #ec4899;
+        }
+
+        .nav-links a::after {
+            content: '';
+            position: absolute;
+            bottom: -5px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, #a855f7, #ec4899);
+            transition: width 0.3s;
+        }
+
+        .nav-links a:hover::after {
+            width: 100%;
+        }
+
+        .hero {
+            height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-content {
+            text-align: center;
+            z-index: 10;
+        }
+
+        .glitch {
+            font-size: 80px;
+            font-weight: bold;
+            position: relative;
+            color: #fff;
+            letter-spacing: 3px;
+        }
+
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .glitch::before {
+            left: 2px;
+            text-shadow: -2px 0 #a855f7;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim 5s infinite linear alternate-reverse;
+        }
+
+        .glitch::after {
+            left: -2px;
+            text-shadow: -2px 0 #ec4899;
+            clip: rect(44px, 450px, 56px, 0);
+            animation: glitch-anim2 5s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitch-anim {
+            0% { clip: rect(10px, 9999px, 31px, 0); }
+            20% { clip: rect(70px, 9999px, 71px, 0); }
+            40% { clip: rect(20px, 9999px, 130px, 0); }
+            60% { clip: rect(90px, 9999px, 140px, 0); }
+            80% { clip: rect(50px, 9999px, 60px, 0); }
+            100% { clip: rect(30px, 9999px, 80px, 0); }
+        }
+
+        @keyframes glitch-anim2 {
+            0% { clip: rect(65px, 9999px, 119px, 0); }
+            20% { clip: rect(40px, 9999px, 105px, 0); }
+            40% { clip: rect(10px, 9999px, 80px, 0); }
+            60% { clip: rect(85px, 9999px, 90px, 0); }
+            80% { clip: rect(55px, 9999px, 60px, 0); }
+            100% { clip: rect(25px, 9999px, 120px, 0); }
+        }
+
+        .subtitle {
+            font-size: 24px;
+            margin-top: 20px;
+            color: #a855f7;
+            opacity: 0;
+        }
+
+        .cta-button {
+            margin-top: 40px;
+            padding: 15px 40px;
+            border: 2px solid #a855f7;
+            background: transparent;
+            color: #a855f7;
+            font-size: 18px;
+            cursor: pointer;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+            font-family: 'Courier New', monospace;
+        }
+
+        .cta-button::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(168, 85, 247, 0.3), transparent);
+            transition: left 0.5s;
+        }
+
+        .cta-button:hover::before {
+            left: 100%;
+        }
+
+        .cta-button:hover {
+            border-color: #ec4899;
+            color: #ec4899;
+            box-shadow: 0 0 20px rgba(168, 85, 247, 0.5);
+        }
+
+        section {
+            min-height: 100vh;
+            padding: 100px 50px;
+            position: relative;
+        }
+
+        .section-title {
+            font-size: 48px;
+            margin-bottom: 60px;
+            background: linear-gradient(135deg, #a855f7, #ec4899);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            position: relative;
+            display: inline-block;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100px;
+            height: 3px;
+            background: linear-gradient(90deg, #a855f7, #ec4899);
+        }
+
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .skill-card {
+            background: rgba(20, 20, 30, 0.6);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            padding: 30px;
+            border-radius: 10px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s;
+        }
+
+        .skill-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(168, 85, 247, 0.1) 0%, transparent 70%);
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .skill-card:hover {
+            transform: translateY(-10px);
+            border-color: #a855f7;
+            box-shadow: 0 10px 30px rgba(168, 85, 247, 0.3);
+        }
+
+        .skill-card:hover::before {
+            opacity: 1;
+        }
+
+        .skill-icon {
+            font-size: 40px;
+            margin-bottom: 20px;
+        }
+
+        .skill-name {
+            font-size: 24px;
+            color: #a855f7;
+            margin-bottom: 10px;
+        }
+
+        .skill-description {
+            color: #aaa;
+            line-height: 1.6;
+        }
+
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 40px;
+            margin-top: 40px;
+        }
+
+        .project-card {
+            background: rgba(20, 20, 30, 0.6);
+            border: 1px solid rgba(168, 85, 247, 0.3);
+            border-radius: 15px;
+            overflow: hidden;
+            position: relative;
+            transition: all 0.3s;
+        }
+
+        .project-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0 20px 40px rgba(168, 85, 247, 0.4);
+        }
+
+        .project-image {
+            width: 100%;
+            height: 200px;
+            background: linear-gradient(135deg, #1a1a2e, #16213e);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .project-image::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(168, 85, 247, 0.3), transparent);
+            animation: shimmer 3s infinite;
+        }
+
+        @keyframes shimmer {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .project-content {
+            padding: 30px;
+        }
+
+        .project-title {
+            font-size: 24px;
+            color: #ec4899;
+            margin-bottom: 15px;
+        }
+
+        .project-description {
+            color: #aaa;
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+
+        .project-tech {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .tech-tag {
+            padding: 5px 15px;
+            background: rgba(168, 85, 247, 0.2);
+            border: 1px solid #a855f7;
+            border-radius: 20px;
+            font-size: 12px;
+            color: #a855f7;
+        }
+
+        .contact-content {
+            max-width: 600px;
+            margin: 0 auto;
+            text-align: center;
+        }
+
+        .contact-info {
+            display: flex;
+            justify-content: center;
+            gap: 40px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        .contact-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .contact-icon {
+            font-size: 40px;
+            color: #a855f7;
+        }
+
+        .terminal {
+            background: rgba(10, 10, 15, 0.9);
+            border: 1px solid #a855f7;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 40px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .terminal-header {
+            display: flex;
+            gap: 8px;
+            margin-bottom: 15px;
+        }
+
+        .terminal-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+        }
+
+        .dot-red { background: #ff5f56; }
+        .dot-yellow { background: #ffbd2e; }
+        .dot-green { background: #27c93f; }
+
+        .terminal-text {
+            color: #0f0;
+            line-height: 1.8;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 10px;
+            height: 20px;
+            background: #0f0;
+            animation: blink 1s infinite;
+        }
+
+        @keyframes blink {
+            0%, 49% { opacity: 1; }
+            50%, 100% { opacity: 0; }
+        }
+
+        footer {
+            text-align: center;
+            padding: 40px;
+            background: rgba(10, 10, 15, 0.9);
+            border-top: 1px solid rgba(168, 85, 247, 0.2);
+        }
+
+        @media (max-width: 768px) {
+            .glitch {
+                font-size: 40px;
+            }
+
+            .section-title {
+                font-size: 32px;
+            }
+
+            nav {
+                padding: 20px;
+            }
+
+            section {
+                padding: 80px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="gradient-bg"></div>
+    <div class="noise"></div>
+
+    <nav>
+        <div class="logo">&lt;CYBERDEV/&gt;</div>
+        <div class="nav-links">
+            <a href="#about">ABOUT</a>
+            <a href="#skills">SKILLS</a>
+            <a href="#projects">PROJECTS</a>
+            <a href="#contact">CONTACT</a>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="hero-content">
+            <h1 class="glitch" data-text="CYBERSEC">CYBERSEC</h1>
+            <p class="subtitle">Ethical Hacker • Security Researcher • Code Ninja</p>
+            <button class="cta-button">EXPLORE MY WORK</button>
+        </div>
+    </section>
+
+    <section id="about">
+        <h2 class="section-title">$ whoami</h2>
+        <div class="terminal">
+            <div class="terminal-header">
+                <div class="terminal-dot dot-red"></div>
+                <div class="terminal-dot dot-yellow"></div>
+                <div class="terminal-dot dot-green"></div>
+            </div>
+            <div class="terminal-text">
+                <p>> Initializing profile...</p>
+                <p>> Loading credentials...</p>
+                <p>> Access granted.</p>
+                <br>
+                <p>I'm a cybersecurity specialist with a passion for finding vulnerabilities and building secure systems. With expertise in penetration testing, network security, and ethical hacking, I help organizations fortify their digital infrastructure.</p>
+                <br>
+                <p>> Skills: [Penetration Testing, Network Security, Cryptography, Reverse Engineering]</p>
+                <p>> Status: Available for security audits and consulting<span class="cursor"></span></p>
+            </div>
+        </div>
+    </section>
+
+    <section id="skills">
+        <h2 class="section-title">$ cat skills.txt</h2>
+        <div class="skills-grid">
+            <div class="skill-card">
+                <div class="skill-icon">🔐</div>
+                <div class="skill-name">Penetration Testing</div>
+                <div class="skill-description">Expert in identifying and exploiting vulnerabilities through comprehensive security assessments.</div>
+            </div>
+            <div class="skill-card">
+                <div class="skill-icon">🌐</div>
+                <div class="skill-name">Network Security</div>
+                <div class="skill-description">Securing network infrastructure and implementing robust defense mechanisms.</div>
+            </div>
+            <div class="skill-card">
+                <div class="skill-icon">💻</div>
+                <div class="skill-name">Web Application Security</div>
+                <div class="skill-description">Finding and fixing OWASP Top 10 vulnerabilities in modern web applications.</div>
+            </div>
+            <div class="skill-card">
+                <div class="skill-icon">🔍</div>
+                <div class="skill-name">Reverse Engineering</div>
+                <div class="skill-description">Analyzing malware and dissecting binaries to understand security threats.</div>
+            </div>
+            <div class="skill-card">
+                <div class="skill-icon">🛡️</div>
+                <div class="skill-name">Cryptography</div>
+                <div class="skill-description">Implementing and breaking cryptographic systems for security research.</div>
+            </div>
+            <div class="skill-card">
+                <div class="skill-icon">⚡</div>
+                <div class="skill-name">Exploit Development</div>
+                <div class="skill-description">Creating custom exploits and security tools for vulnerability research.</div>
+            </div>
+        </div>
+    </section>
+
+    <section id="projects">
+        <h2 class="section-title">$ ls projects/</h2>
+        <div class="projects-grid">
+            <div class="project-card">
+                <div class="project-image"></div>
+                <div class="project-content">
+                    <h3 class="project-title">VulnScanner Pro</h3>
+                    <p class="project-description">Automated vulnerability scanner that detects security flaws in web applications using advanced heuristics.</p>
+                    <div class="project-tech">
+                        <span class="tech-tag">Python</span>
+                        <span class="tech-tag">Security</span>
+                        <span class="tech-tag">Automation</span>
+                    </div>
+                </div>
+            </div>
+            <div class="project-card">
+                <div class="project-image"></div>
+                <div class="project-content">
+                    <h3 class="project-title">NetGuard</h3>
+                    <p class="project-description">Real-time network intrusion detection system with machine learning capabilities.</p>
+                    <div class="project-tech">
+                        <span class="tech-tag">Python</span>
+                        <span class="tech-tag">ML</span>
+                        <span class="tech-tag">Networking</span>
+                    </div>
+                </div>
+            </div>
+            <div class="project-card">
+                <div class="project-image"></div>
+                <div class="project-content">
+                    <h3 class="project-title">CryptoBreaker</h3>
+                    <p class="project-description">Educational tool for analyzing and breaking weak cryptographic implementations.</p>
+                    <div class="project-tech">
+                        <span class="tech-tag">C++</span>
+                        <span class="tech-tag">Cryptography</span>
+                        <span class="tech-tag">Research</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="contact">
+        <h2 class="section-title">$ connect</h2>
+        <div class="contact-content">
+            <p style="color: #aaa; font-size: 18px; line-height: 1.8;">
+                Interested in collaborating or need a security consultation? Let's connect and discuss how we can secure your digital assets.
+            </p>
+            <div class="contact-info">
+                <div class="contact-item">
+                    <div class="contact-icon">📧</div>
+                    <div>cyberdev@security.io</div>
+                </div>
+                <div class="contact-item">
+                    <div class="contact-icon">🐙</div>
+                    <div>github.com/cyberdev</div>
+                </div>
+                <div class="contact-item">
+                    <div class="contact-icon">🔗</div>
+                    <div>linkedin.com/in/cyberdev</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p style="color: #aaa;">&copy; 2025 CyberDev. All rights reserved. | Built with 💜 and code</p>
+    </footer>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Hero animations
+        gsap.from('.glitch', {
+            opacity: 0,
+            y: 50,
+            duration: 1,
+            ease: 'power3.out'
+        });
+
+        gsap.to('.subtitle', {
+            opacity: 1,
+            y: 0,
+            duration: 1,
+            delay: 0.5,
+            ease: 'power3.out'
+        });
+
+        gsap.from('.cta-button', {
+            opacity: 0,
+            scale: 0.8,
+            duration: 0.8,
+            delay: 1,
+            ease: 'back.out(1.7)'
+        });
+
+        // Animate gradient background
+        gsap.to('.gradient-bg', {
+            backgroundPosition: '100% 100%',
+            duration: 20,
+            repeat: -1,
+            yoyo: true,
+            ease: 'none'
+        });
+
+        // Section title animations
+        gsap.utils.toArray('.section-title').forEach(title => {
+            gsap.from(title, {
+                scrollTrigger: {
+                    trigger: title,
+                    start: 'top 80%',
+                },
+                opacity: 0,
+                x: -100,
+                duration: 1,
+                ease: 'power3.out'
+            });
+        });
+
+        // Skill cards animation
+        gsap.utils.toArray('.skill-card').forEach((card, i) => {
+            gsap.from(card, {
+                scrollTrigger: {
+                    trigger: card,
+                    start: 'top 85%',
+                },
+                opacity: 0,
+                y: 50,
+                duration: 0.8,
+                delay: i * 0.1,
+                ease: 'power3.out'
+            });
+        });
+
+        // Project cards animation
+        gsap.utils.toArray('.project-card').forEach((card, i) => {
+            gsap.from(card, {
+                scrollTrigger: {
+                    trigger: card,
+                    start: 'top 85%',
+                },
+                opacity: 0,
+                scale: 0.8,
+                duration: 0.8,
+                delay: i * 0.2,
+                ease: 'back.out(1.7)'
+            });
+        });
+
+        // Terminal animation
+        gsap.from('.terminal', {
+            scrollTrigger: {
+                trigger: '.terminal',
+                start: 'top 80%',
+            },
+            opacity: 0,
+            y: 30,
+            duration: 1,
+            ease: 'power3.out'
+        });
+
+        // Contact animation
+        gsap.from('.contact-item', {
+            scrollTrigger: {
+                trigger: '.contact-info',
+                start: 'top 80%',
+            },
+            opacity: 0,
+            y: 30,
+            stagger: 0.2,
+            duration: 0.8,
+            ease: 'power3.out'
+        });
+
+        // Smooth scroll for nav links
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    gsap.to(window, {
+                        duration: 1,
+                        scrollTo: target,
+                        ease: 'power3.inOut'
+                    });
+                }
+            });
+        });
+
+        // CTA button smooth scroll
+        document.querySelector('.cta-button').addEventListener('click', () => {
+            gsap.to(window, {
+                duration: 1.5,
+                scrollTo: '#about',
+                ease: 'power3.inOut'
+            });
+        });
+
+        // Parallax effect on hero
+        gsap.to('.hero-content', {
+            scrollTrigger: {
+                trigger: '.hero',
+                start: 'top top',
+                end: 'bottom top',
+                scrub: 1
+            },
+            y: 200,
+            opacity: 0.3
+        });
+    </script>
+</body>
+</html>
